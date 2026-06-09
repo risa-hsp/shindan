@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>わたしが止まる理由診断</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200;300;400&family=Noto+Sans+JP:wght@300;400&display=swap');
+
+  :root {
+    --gold: #B8965A;
+    --gold-light: #D4B07A;
+    --sage: #7A9E7E;
+    --cream: #FAF7F2;
+    --beige: #F0EBE1;
+    --beige-dark: #E0D8CC;
+    --dark: #2C2420;
+    --mid: #5C4A3A;
+    --soft: #8C7A6A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 背景の装飾 */
+  .bg-deco {
+    position: fixed;
+    top: -80px;
+    right: -80px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(184,150,90,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .bg-deco2 {
+    position: fixed;
+    bottom: -60px;
+    left: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(122,158,126,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* SCREEN */
+  .screen {
+    display: none;
+    padding: 48px 28px 60px;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TOP */
+  .top-eyebrow {
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--sage);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .top-ornament {
+    font-size: 11px;
+    color: var(--gold-light);
+    letter-spacing: 8px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .top-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 26px;
+    font-weight: 200;
+    color: var(--dark);
+    text-align: center;
+    letter-spacing: 3px;
+    line-height: 1.7;
+    margin-bottom: 6px;
+  }
+
+  .top-title em {
+    font-style: normal;
+    color: var(--gold);
+    font-weight: 300;
+  }
+
+  .divider {
+    width: 50px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 20px auto;
+  }
+
+  .top-sub {
+    font-size: 11px;
+    color: var(--soft);
+    text-align: center;
+    line-height: 2;
+    margin-bottom: 28px;
+  }
+
+  .top-intro {
+    background: var(--beige);
+    border-left: 2px solid var(--gold);
+    padding: 16px 18px;
+    width: 100%;
+    margin-bottom: 36px;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .top-intro p {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 12px;
+    color: var(--mid);
+    line-height: 2.2;
+    font-weight: 300;
+  }
+
+  .start-btn {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    padding: 14px 40px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    max-width: 260px;
+  }
+
+  .start-btn:hover {
+    background: var(--gold);
+    color: var(--cream);
+  }
+
+  .top-footer {
+    margin-top: auto;
+    font-size: 9px;
+    color: var(--beige-dark);
+    letter-spacing: 3px;
+  }
+
+  /* QUESTION */
+  .q-progress {
+    width: 100%;
+    margin-bottom: 32px;
+  }
+
+  .q-progress-bar {
+    width: 100%;
+    height: 1px;
+    background: var(--beige-dark);
+    position: relative;
+  }
+
+  .q-progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--sage), var(--gold));
+    transition: width 0.5s ease;
+  }
+
+  .q-progress-text {
+    font-size: 9px;
+    color: var(--soft);
+    letter-spacing: 2px;
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  .q-num {
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .q-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--dark);
+    text-align: center;
+    line-height: 1.9;
+    margin-bottom: 32px;
+    letter-spacing: 0.5px;
+  }
+
+  .choices {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    background: var(--beige);
+    border: 0.5px solid var(--beige-dark);
+    padding: 14px 18px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-size: 12px;
+    color: var(--mid);
+    line-height: 1.7;
+    font-family: 'Noto Sans JP', sans-serif;
+    border-radius: 1px;
+    position: relative;
+  }
+
+  .choice-btn::before {
+    content: attr(data-label);
+    display: inline-block;
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-right: 10px;
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  .choice-btn:hover {
+    background: var(--cream);
+    border-color: var(--gold-light);
+    color: var(--dark);
+    transform: translateX(3px);
+  }
+
+  .choice-btn.selected {
+    background: var(--cream);
+    border-color: var(--gold);
+    color: var(--dark);
+  }
+
+  /* LOADING */
+  .loading-screen {
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .loading-ornament {
+    font-size: 24px;
+    color: var(--gold-light);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  .loading-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    color: var(--soft);
+    letter-spacing: 3px;
+    text-align: center;
+  }
+
+  /* RESULT */
+  .result-type-num {
+    font-size: 9px;
+    letter-spacing: 5px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .result-type-name {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 24px;
+    font-weight: 200;
+    letter-spacing: 2px;
+    text-align: center;
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+
+  .result-tagline {
+    font-size: 10px;
+    color: var(--soft);
+    text-align: center;
+    line-height: 1.9;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .result-section {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .result-label {
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-label::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--beige-dark);
+  }
+
+  .result-state {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .result-state li {
+    font-size: 11px;
+    color: var(--mid);
+    line-height: 1.8;
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .result-state li::before {
+    content: '・';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+  }
+
+  .result-work {
+    background: var(--beige);
+    padding: 16px;
+    border-radius: 1px;
+    border-left: 2px solid var(--sage);
+  }
+
+  .result-work-q {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    color: var(--dark);
+    line-height: 2;
+    font-weight: 300;
+    margin-bottom: 10px;
+  }
+
+  .result-write {
+    width: 100%;
+    height: 60px;
+    border: 0.5px solid var(--beige-dark);
+    background: white;
+    border-radius: 1px;
+  }
+
+  .result-landing {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 12px;
+    color: var(--mid);
+    line-height: 2.2;
+    text-align: center;
+    font-weight: 300;
+    padding: 16px 0;
+  }
+
+  .risa-msg {
+    border-left: 2px solid var(--gold);
+    padding: 12px 16px;
+    width: 100%;
+    margin: 12px 0;
+  }
+
+  .risa-msg-label {
+    font-size: 8px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .risa-msg-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 11px;
+    color: var(--mid);
+    line-height: 2.2;
+    font-weight: 300;
+  }
+
+  /* CTA */
+  .cta-box {
+    background: var(--beige);
+    border: 0.5px solid var(--gold-light);
+    padding: 20px;
+    width: 100%;
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .cta-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    color: var(--dark);
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    font-weight: 300;
+  }
+
+  .cta-body {
+    font-size: 10px;
+    color: var(--soft);
+    line-height: 2;
+    margin-bottom: 14px;
+  }
+
+  .cta-price {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .cta-link {
+    display: block;
+    background: var(--gold);
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 13px 20px;
+    transition: opacity 0.2s;
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  .cta-link:hover { opacity: 0.85; }
+
+  .retry-btn {
+    background: transparent;
+    border: none;
+    color: var(--soft);
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    margin-top: 20px;
+    padding: 8px;
+    text-decoration: underline;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bg-deco"></div>
+  <div class="bg-deco2"></div>
+
+  <!-- ===== TOP ===== -->
+  <div class="screen active" id="screen-top">
+    <div class="top-eyebrow">HSS型HSP × 感覚整理</div>
+    <div class="top-ornament">✦ &nbsp; ✦ &nbsp; ✦</div>
+
+    <h1 class="top-title">
+      わたしが<em>止まる</em><br>理由診断
+    </h1>
+
+    <div class="divider"></div>
+
+    <p class="top-sub">
+      発信が止まる。行動できない。<br>
+      それは、弱さではないかもしれません。
+    </p>
+
+    <div class="top-intro">
+      <p>
+        この診断は、あなたを分類するためのものではありません。<br><br>
+        「なぜ私は止まりやすいのか」<br>
+        その理由を、やさしく言葉にする入口です。
+      </p>
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">診断をはじめる</button>
+
+    <p style="font-size:10px; color:var(--soft); margin-top:16px; letter-spacing:1px;">全8問 ／ 約3分</p>
+
+    <p class="top-footer" style="margin-top:auto; padding-top:40px;">risa &nbsp;｜&nbsp; oracle_risa_art</p>
+  </div>
+
+  <!-- ===== QUESTION ===== -->
+  <div class="screen" id="screen-question">
+    <div class="q-progress">
+      <div class="q-progress-bar">
+        <div class="q-progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="q-progress-text" id="progress-text">1 / 8</div>
+    </div>
+
+    <div class="q-num" id="q-num">Q 01</div>
+    <p class="q-text" id="q-text"></p>
+
+    <div class="choices" id="choices"></div>
+  </div>
+
+  <!-- ===== LOADING ===== -->
+  <div class="screen loading-screen" id="screen-loading">
+    <div class="loading-ornament">🌙</div>
+    <p class="loading-text">あなたの感覚を<br>整理しています</p>
+  </div>
+
+  <!-- ===== RESULT ===== -->
+  <div class="screen" id="screen-result">
+    <div class="top-ornament" style="margin-bottom:16px;">✦ &nbsp; ✦ &nbsp; ✦</div>
+    <div class="result-type-num" id="result-num"></div>
+    <div class="result-type-name" id="result-name"></div>
+    <p class="result-tagline" id="result-tagline"></p>
+
+    <div class="divider"></div>
+
+    <div class="result-section">
+      <div class="result-label">よくある状態</div>
+      <ul class="result-state" id="result-state"></ul>
+    </div>
+
+    <div class="result-section">
+      <div class="result-label">感覚整理ワーク</div>
+      <div class="result-work">
+        <p class="result-work-q" id="result-work-q"></p>
+        <div class="result-write"></div>
+      </div>
+    </div>
+
+    <div class="risa-msg">
+      <div class="risa-msg-label">りさからの一言</div>
+      <p class="risa-msg-text" id="result-risa"></p>
+    </div>
+
+    <p class="result-landing" id="result-landing"></p>
+
+    <div style="width:100%; background:var(--beige); border:0.5px solid var(--sage); padding:20px; margin-top:16px; text-align:center;">
+      <div style="font-size:9px; letter-spacing:3px; color:var(--sage); margin-bottom:10px;">LINE PRESENT</div>
+      <p style="font-family:'Noto Serif JP',serif; font-size:15px; font-weight:300; color:var(--dark); letter-spacing:1px; margin-bottom:10px; line-height:1.8;">あなたのタイプ別<br><em style="color:var(--sage); font-style:normal;">ミニワークをプレゼント中</em>🌿</p>
+      <div style="width:40px; height:1px; background:linear-gradient(to right,transparent,var(--sage),transparent); margin:10px auto;"></div>
+      <p style="font-size:10px; color:var(--soft); line-height:2; margin-bottom:14px;">LINEに登録すると、<br>あなたのタイプに合った<br>感覚整理ワークをお届けします。<br>読むだけで、少し楽になるかもしれません。</p>
+      <a href="https://lin.ee/XM92BlW" target="_blank" style="display:block; background:var(--sage); color:var(--cream); text-decoration:none; font-size:12px; letter-spacing:2px; padding:13px 20px; font-family:'Noto Serif JP',serif; margin-bottom:10px;">▼ LINEで受け取る</a>
+      <p style="font-size:9px; color:var(--soft); letter-spacing:1px;">ID検索の場合は <strong>@460aytuk</strong>（@も忘れずに）</p>
+    </div>
+
+    <div class="cta-box">
+      <div class="cta-title">ひとりで整理しきれない方へ</div>
+      <p class="cta-body">
+        感覚整理・自己理解鑑定では、<br>
+        あなたの今の状態を一緒に見ながら、<br>
+        止まっている理由と、次に戻るための<br>
+        小さな一歩を言葉にしていきます。<br><br>
+        Zoomはありません。<br>LINEやフォームで完結する、静かな文章鑑定です。
+      </p>
+      <div class="cta-price">2,980円</div>
+      <a href="https://note.com/oracle_risa_art/n/n4db7bd1c718d" class="cta-link" target="_blank">
+        ▼ 感覚整理・自己理解鑑定はこちら
+      </a>
+    </div>
+
+    <button class="retry-btn" onclick="restart()">もう一度診断する</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: '気になることがあったとき、最初にすることは？',
+    choices: [
+      { label: 'A', text: 'とりあえず検索・調べ始める', type: 'A' },
+      { label: 'B', text: '誰かに話して反応を見る', type: 'B' },
+      { label: 'C', text: 'メモに書いて整理してから動く', type: 'C' },
+      { label: 'D', text: '気になるけど、なぜか動けない', type: 'D' },
+    ]
+  },
+  {
+    text: '何かを買うとき、一番近いのは？',
+    choices: [
+      { label: 'A', text: 'レビューや比較を調べすぎて決められない', type: 'A' },
+      { label: 'B', text: '「これで合ってるかな」と誰かに確認したくなる', type: 'B' },
+      { label: 'C', text: '本当に価値があるか悩んで後回しにする', type: 'C' },
+      { label: 'D', text: '欲しいはずなのに、いざ買うと「なんか違う」', type: 'D' },
+    ]
+  },
+  {
+    text: '友人や知人と過ごした後、一番近いのは？',
+    choices: [
+      { label: 'A', text: 'もっとうまく話せたかなと振り返る', type: 'A' },
+      { label: 'B', text: '相手が楽しんでたか気になって疲れる', type: 'B' },
+      { label: 'C', text: '自分の言動が正しかったか気になる', type: 'C' },
+      { label: 'D', text: '楽しかったはずなのに、なぜかぐったりする', type: 'D' },
+    ]
+  },
+  {
+    text: 'SNSに何か投稿しようとしたとき、一番近いのは？',
+    choices: [
+      { label: 'A', text: 'もう少し調べてから投稿しようと思う', type: 'A' },
+      { label: 'B', text: 'この内容で不快に思う人いないか考える', type: 'B' },
+      { label: 'C', text: 'もっとちゃんとした内容にしてから出したい', type: 'C' },
+      { label: 'D', text: '書こうとすると「これじゃない気がする」', type: 'D' },
+    ]
+  },
+  {
+    text: '休日、何も予定がない日。一番近いのは？',
+    choices: [
+      { label: 'A', text: '気づいたら「学べそうな動画」を探している', type: 'A' },
+      { label: 'B', text: 'ひとりでいると落ち着かなくて、誰かに連絡してしまう', type: 'B' },
+      { label: 'C', text: '「この時間を無駄にしたくない」と焦って、結局何もできない', type: 'C' },
+      { label: 'D', text: '何がしたいか分からなくて、ぼーっとして終わる', type: 'D' },
+    ]
+  },
+  {
+    text: '「これやってみようかな」と思ったとき、最初にすることは？',
+    choices: [
+      { label: 'A', text: '関連する本や記事を読み漁る', type: 'A' },
+      { label: 'B', text: '「こんなことして変に思われないかな」と考える', type: 'B' },
+      { label: 'C', text: '失敗しないように、まず計画を完璧にしようとする', type: 'C' },
+      { label: 'D', text: 'やろうと思ったのに、数日後には気持ちが冷めている', type: 'D' },
+    ]
+  },
+  {
+    text: '過去に「やめてしまったこと」を思い返すと？',
+    choices: [
+      { label: 'A', text: '「もっと勉強してから再開しよう」と思って、そのままになっている', type: 'A' },
+      { label: 'B', text: '誰かに見られていた・期待されていたことがプレッシャーだった', type: 'B' },
+      { label: 'C', text: '「中途半端なものを出したくない」と思って止まった', type: 'C' },
+      { label: 'D', text: '理由もわからず「なんか違う」と感じてフェードアウトした', type: 'D' },
+    ]
+  },
+  {
+    text: '正直に答えてください。今のあなたに一番近いのは？',
+    choices: [
+      { label: 'A', text: '「もう少し準備できたら動ける」が口癖になっている', type: 'A' },
+      { label: 'B', text: '「あの人はどう思うかな」が頭から離れない', type: 'B' },
+      { label: 'C', text: '完成していないものが下書きや頭の中にたくさんある', type: 'C' },
+      { label: 'D', text: 'やりたいことを聞かれると、答えに詰まる', type: 'D' },
+    ]
+  },
+];
+
+const results = {
+  A: {
+    num: 'TYPE 01',
+    name: '正解探し迷子タイプ',
+    tagline: '必要なのは、新しい正解ではなく、小さな実験かもしれません。',
+    color: '#7A9E7E',
+    state: ['学んでいるのに進めない', 'ノウハウ収集が止まらない', '準備して終わる'],
+    workQ: '「本当はもう知っていること」を3つ書いてみてください。\n\n例：毎日投稿じゃなくてもいい ／ 完璧じゃなくても出していい',
+    risa: 'あなたに足りないのは、\n知識ではなく許可かもしれません。\n\nもう十分知っている。\nだから次は、小さく試してみてもいいのかもしれません。',
+    landing: '次に必要なのは、\n新しい知識ではなく、\n<em>小さく試してみること</em>かもしれません🌿',
+  },
+  B: {
+    num: 'TYPE 02',
+    name: '顔色うかがいタイプ',
+    tagline: '本音がないのではなく、本音より先に誰かを優先してきただけかもしれません。',
+    color: '#B8965A',
+    state: ['人の反応が気になる', '嫌われたくない', '本音が出せない'],
+    workQ: '誰にも見られないとしたら、\n本当は何を書きたいですか？\n\n1行だけでいいです。',
+    risa: '本音がないのではありません。\n\n本音より先に、\n人を優先してきただけ。\n\nあなたの声も、大切にしていいのです。',
+    landing: 'あなたの本音は、\n<em>意外ともう知っているのかもしれません</em>🌿',
+  },
+  C: {
+    num: 'TYPE 03',
+    name: '完璧優先タイプ',
+    tagline: '完成版ではなく、誠実な初版として出しても大丈夫です。',
+    color: '#8B7355',
+    state: ['準備が終わらない', '100点を目指してしまう', '出す前に止まる'],
+    workQ: '60点でも出せそうなことを\n1つ書いてみてください。',
+    risa: '完璧だから愛されるわけではありません。\n\nあなたが必要としているのは、\n改善ではなく公開かもしれません。',
+    landing: '本当に必要だったのは、\n完璧になることではなく、\n<em>安心して出せること</em>だったのかもしれません🌿',
+  },
+  D: {
+    num: 'TYPE 04',
+    name: '感覚置き去りタイプ',
+    tagline: '答えは、ずっと見ないようにしてきた違和感の中にあるかもしれません。',
+    color: '#6B8E9F',
+    state: ['売れそうで選ぶ', '周りに合わせる', '好きが分からない'],
+    workQ: '最近「なんか違う」と感じたことを\n3つ書いてみてください。\n\nその中で、一番見て見ぬふりをしているものはどれですか？',
+    risa: '答えは、未来にあるとは限りません。\n\n見ないようにしてきた感覚の中に、\nもう置いてあるのかもしれません。',
+    landing: 'その違和感は、あなたを困らせるためではなく、\n<em>本音を教えてくれているのかもしれません</em>🌿',
+  },
+};
+
+let scores = { A: 0, B: 0, C: 0, D: 0 };
+let currentQ = 0;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  scores = { A: 0, B: 0, C: 0, D: 0 };
+  currentQ = 0;
+  showQuestion();
+  show('screen-question');
+}
+
+function showQuestion() {
+  const q = questions[currentQ];
+  const pct = (currentQ / questions.length) * 100;
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = (currentQ + 1) + ' / ' + questions.length;
+  document.getElementById('q-num').textContent = 'Q ' + String(currentQ + 1).padStart(2, '0');
+  document.getElementById('q-text').textContent = q.text;
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+
+  q.choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.setAttribute('data-label', c.label);
+    btn.textContent = c.text;
+    btn.onclick = () => selectChoice(c.type, btn);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function selectChoice(type, btn) {
+  document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  setTimeout(() => {
+    scores[type]++;
+    currentQ++;
+    if (currentQ < questions.length) {
+      showQuestion();
+    } else {
+      showLoading();
+    }
+  }, 400);
+}
+
+function showLoading() {
+  show('screen-loading');
+  setTimeout(showResult, 2000);
+}
+
+function showResult() {
+  const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  const r = results[top];
+
+  document.getElementById('result-num').textContent = r.num;
+  document.getElementById('result-num').style.color = r.color;
+  document.getElementById('result-name').textContent = r.name;
+  document.getElementById('result-name').style.color = r.color;
+  document.getElementById('result-tagline').textContent = r.tagline;
+
+  const stateEl = document.getElementById('result-state');
+  stateEl.innerHTML = r.state.map(s => `<li>${s}</li>`).join('');
+
+  document.getElementById('result-work-q').textContent = r.workQ;
+
+  document.getElementById('result-risa').innerHTML = r.risa.replace(/\n/g, '<br>');
+  document.getElementById('result-risa').style.borderLeftColor = r.color;
+
+  document.getElementById('result-landing').innerHTML = r.landing.replace(/\n/g, '<br>');
+
+  show('screen-result');
+  window.scrollTo(0, 0);
+}
+
+function restart() {
+  show('screen-top');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
